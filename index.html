@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahayata Health Desk — Patient &amp; Volunteer Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B3A34;
+    --ink-soft:#3E5C55;
+    --paper:#EFEEE3;
+    --paper-raised:#F7F6EF;
+    --line:#C6BFA9;
+    --coral:#D9553F;
+    --coral-soft:#F1D9D2;
+    --gold:#B98A2E;
+    --gold-soft:#EFE1BE;
+    --white:#FFFDF8;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  /* background: faint ledger rule lines */
+  body{
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px, transparent 34px, rgba(27,58,52,0.055) 35px
+    );
+  }
+
+  a{color:var(--coral);}
+
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px 90px;}
+
+  /* HEADER — clinic signboard */
+  header.board{
+    background:var(--ink);
+    color:var(--white);
+    padding:28px 24px 24px;
+    border-bottom:6px solid var(--coral);
+  }
+  .board-inner{max-width:920px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;}
+  .board-mark{display:flex; align-items:center; gap:12px;}
+  .board-mark .cross{
+    width:34px;height:34px; border:2px solid var(--white); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .board-mark .cross svg{width:16px;height:16px;}
+  .board-mark h1{font-family:'Spectral',serif; font-weight:600; font-size:22px; margin:0; letter-spacing:0.2px;}
+  .board-mark p{margin:2px 0 0; font-size:12.5px; color:#CFE0DB; font-family:'IBM Plex Mono',monospace; letter-spacing:0.4px;}
+  .board-hours{font-family:'IBM Plex Mono',monospace; font-size:12px; color:#CFE0DB; text-align:right;}
+  .board-hours strong{display:block; color:var(--white); font-size:13px; margin-bottom:2px;}
+
+  /* HERO */
+  .hero{padding:48px 0 32px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase;
+    letter-spacing:1.5px; color:var(--coral); margin:0 0 12px;
+  }
+  .hero h2{
+    font-family:'Spectral',serif; font-weight:700; font-size:clamp(28px,4vw,42px);
+    margin:0 0 16px; max-width:14ch; line-height:1.12;
+  }
+  .hero p.lede{max-width:56ch; color:var(--ink-soft); font-size:16px; margin:0 0 24px;}
+  .hero-stats{display:flex; gap:28px; flex-wrap:wrap; margin-top:8px;}
+  .stat{border-left:2px solid var(--coral); padding-left:12px;}
+  .stat b{display:block; font-family:'Spectral',serif; font-size:24px; color:var(--ink);}
+  .stat span{font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+
+  /* SECTION LABEL */
+  .section-label{
+    display:flex; align-items:baseline; gap:10px; margin:56px 0 20px;
+  }
+  .section-label .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--white);
+    background:var(--ink); padding:3px 8px; border-radius:2px; letter-spacing:0.5px;
+  }
+  .section-label h3{font-family:'Spectral',serif; font-size:22px; margin:0; font-weight:600;}
+  .section-label .rule{flex:1; height:1px; background:var(--line);}
+
+  /* REGISTER CARD (form) */
+  .register{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:0;
+    box-shadow: 3px 3px 0 rgba(27,58,52,0.06);
+  }
+  .register-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 22px; border-bottom:1px dashed var(--line); background:var(--white);
+  }
+  .register-head .who{display:flex; gap:0; border:1px solid var(--ink); border-radius:2px; overflow:hidden;}
+  .who button{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:8px 16px; border:0;
+    background:transparent; color:var(--ink); cursor:pointer; letter-spacing:0.3px;
+  }
+  .who button.active{background:var(--ink); color:var(--white);}
+  .register-head .serial{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);}
+
+  form{padding:24px 22px 26px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px 18px;}
+  .grid .full{grid-column:1 / -1;}
+  @media (max-width:600px){.grid{grid-template-columns:1fr;}}
+
+  .field{display:flex; flex-direction:column; gap:6px; margin-bottom:16px;}
+  .field label{font-size:12.5px; font-weight:600; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; letter-spacing:0.3px;}
+  .field input, .field select, .field textarea{
+    font-family:'Inter',sans-serif; font-size:14.5px; padding:10px 12px;
+    border:1px solid var(--line); border-radius:2px; background:var(--white); color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:70px;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:2px solid var(--coral); outline-offset:1px; border-color:var(--coral);
+  }
+  .field .hint{font-size:11.5px; color:var(--ink-soft); opacity:0.8;}
+
+  .urgency{display:flex; gap:8px; flex-wrap:wrap;}
+  .urgency label{
+    display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace;
+    font-size:12px; border:1px solid var(--line); padding:7px 12px; border-radius:20px;
+    cursor:pointer; color:var(--ink-soft); background:var(--white);
+  }
+  .urgency input{accent-color:var(--coral);}
+  .urgency label:has(input:checked){border-color:var(--coral); color:var(--coral); background:var(--coral-soft);}
+
+  .submit-row{display:flex; align-items:center; gap:16px; margin-top:8px; flex-wrap:wrap;}
+  button.primary{
+    background:var(--coral); color:var(--white); border:0; font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px; letter-spacing:0.4px; padding:12px 22px; border-radius:2px; cursor:pointer;
+    transition:transform 0.12s ease, background 0.12s ease;
+  }
+  button.primary:hover{background:#C24631; transform:translateY(-1px);}
+  button.primary:active{transform:translateY(0);}
+  .submit-note{font-size:12px; color:var(--ink-soft);}
+
+  /* TOKEN RECEIPT */
+  .token{
+    display:none; margin-top:20px; border:1px dashed var(--coral); border-radius:2px;
+    padding:18px 20px; background:var(--coral-soft);
+  }
+  .token.show{display:block; animation:rise 0.35s ease;}
+  @keyframes rise{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+  .token .row1{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;}
+  .token .num{font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; color:var(--coral);}
+  .token p{margin:8px 0 0; font-size:13.5px; color:var(--ink);}
+
+  /* FAQ / HELP DESK WIDGET */
+  .deskwrap{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow: 3px 3px 0 rgba(27,58,52,0.06); overflow:hidden;
+  }
+  .desk-head{
+    background:var(--gold-soft); padding:14px 20px; border-bottom:1px dashed var(--line);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .desk-head .who2{display:flex; align-items:center; gap:10px;}
+  .desk-head .dot{width:8px;height:8px;border-radius:50%;background:#4C8C6B;}
+  .desk-head b{font-family:'Spectral',serif; font-size:15px;}
+  .desk-head span{font-size:11.5px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+
+  #log{
+    padding:18px 20px; display:flex; flex-direction:column; gap:12px;
+    max-height:340px; overflow-y:auto; background:
+      repeating-linear-gradient(to bottom, transparent 0px, transparent 37px, rgba(27,58,52,0.05) 38px);
+  }
+  .msg{max-width:78%; padding:10px 13px; border-radius:3px; font-size:14px; line-height:1.45;}
+  .msg.bot{align-self:flex-start; background:var(--paper-raised); border:1px solid var(--line);}
+  .msg.user{align-self:flex-end; background:var(--ink); color:var(--white);}
+  .msg .lbl{display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; opacity:0.65; margin-bottom:3px; letter-spacing:0.4px;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px; padding:0 20px 16px;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; border:1px solid var(--line);
+    background:var(--white); padding:7px 12px; border-radius:16px; cursor:pointer; color:var(--ink-soft);
+  }
+  .chip:hover{border-color:var(--coral); color:var(--coral);}
+
+  .desk-input{display:flex; gap:8px; padding:14px 20px; border-top:1px solid var(--line); background:var(--paper-raised);}
+  .desk-input input{
+    flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:2px; font-family:'Inter',sans-serif; font-size:14px;
+  }
+  .desk-input input:focus{outline:2px solid var(--coral); outline-offset:1px;}
+  .desk-input button{
+    background:var(--ink); color:var(--white); border:0; padding:0 18px; border-radius:2px; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:13px;
+  }
+  .desk-input button:hover{background:#2B4A43;}
+  .desk-foot{padding:10px 20px 16px; font-size:11.5px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+
+  footer{margin-top:70px; padding-top:20px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+
+  .sr-only{position:absolute; width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+</style>
+</head>
+<body>
+
+<header class="board">
+  <div class="board-inner">
+    <div class="board-mark">
+      <div class="cross" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <div>
+        <h1>Sahayata Health Desk</h1>
+        <p>OPD REGISTER · COMMUNITY OUTREACH UNIT</p>
+      </div>
+    </div>
+    <div class="board-hours">
+      <strong>Open 9:00 AM – 7:00 PM</strong>
+      Mon–Sat · Walk-ins welcome
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Prototype · Concept Build</p>
+    <h2>One register for patients asking for help, and volunteers offering it.</h2>
+    <p class="lede">Sahayata runs free health camps and home visits in underserved neighbourhoods. This desk replaces the paper logbook our field coordinators used to carry — same simplicity, now searchable, with a help-desk assistant for the questions we get asked every single day.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>3</b><span>ACTIVE CAMPS</span></div>
+      <div class="stat"><b>120+</b><span>VOLUNTEERS ON ROSTER</span></div>
+      <div class="stat"><b>24 hrs</b><span>TYPICAL RESPONSE TIME</span></div>
+    </div>
+  </section>
+
+  <div class="section-label">
+    <span class="tag">01</span>
+    <h3>Register</h3>
+    <div class="rule"></div>
+  </div>
+
+  <div class="register">
+    <div class="register-head">
+      <div class="who">
+        <button type="button" class="active" data-role="patient">Patient support</button>
+        <button type="button" data-role="volunteer">Volunteer</button>
+      </div>
+      <span class="serial" id="serialPreview">NEXT TOKEN: OPD-2026-####</span>
+    </div>
+
+    <form id="regForm">
+      <div class="grid">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" placeholder="As per any ID card" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" placeholder="10-digit mobile" required pattern="[0-9]{10}">
+        </div>
+        <div class="field">
+          <label for="area">Locality / area</label>
+          <input id="area" name="area" type="text" placeholder="e.g. Seelampur, Delhi" required>
+        </div>
+        <div class="field" id="ageField">
+          <label for="age">Age</label>
+          <input id="age" name="age" type="number" min="0" max="120" placeholder="Years">
+        </div>
+        <div class="field full" id="reasonField">
+          <label for="reason">What do you need help with?</label>
+          <textarea id="reason" name="reason" placeholder="Briefly describe the condition or the kind of support needed. Do not include sensitive medical history you're not comfortable sharing here — a coordinator will call to follow up." required></textarea>
+        </div>
+        <div class="field full" id="skillField" style="display:none;">
+          <label for="skill">Skill / role you can offer</label>
+          <select id="skill" name="skill">
+            <option>General field support</option>
+            <option>Registered nurse</option>
+            <option>Doctor / physician</option>
+            <option>Pharmacist</option>
+            <option>Counsellor</option>
+            <option>Logistics &amp; transport</option>
+            <option>Translation / interpretation</option>
+            <option>Data entry &amp; records</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Urgency</label>
+          <div class="urgency">
+            <label><input type="radio" name="urgency" value="routine" checked> Routine — this week</label>
+            <label><input type="radio" name="urgency" value="soon"> Soon — 24–48 hrs</label>
+            <label><input type="radio" name="urgency" value="urgent"> Urgent — today</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="primary">Issue token &amp; submit</button>
+        <span class="submit-note">No payment or ID upload needed. A coordinator calls back after review.</span>
+      </div>
+
+      <div class="token" id="tokenBox" role="status" aria-live="polite">
+        <div class="row1">
+          <span class="num" id="tokenNum">OPD-2026-0000</span>
+          <span id="tokenRole" style="font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft);">PATIENT SUPPORT</span>
+        </div>
+        <p id="tokenMsg">Entry logged. Please note this token — a coordinator will reach out on the phone number provided.</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="section-label">
+    <span class="tag">02</span>
+    <h3>Help desk assistant</h3>
+    <div class="rule"></div>
+  </div>
+
+  <div class="deskwrap">
+    <div class="desk-head">
+      <div class="who2">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <b>Ask the desk</b><br>
+          <span>Rule-based FAQ prototype — see README for the AI upgrade path</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="log">
+      <div class="msg bot"><span class="lbl">DESK</span>Namaste. I can answer the questions we get most — camp timings, how registration works, or how to join as a volunteer. Tap a topic below, or type your own.</div>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip" data-q="timings">Camp timings</button>
+      <button class="chip" data-q="register">How does registration work?</button>
+      <button class="chip" data-q="volunteer">How do I become a volunteer?</button>
+      <button class="chip" data-q="cost">Is this free?</button>
+      <button class="chip" data-q="documents">Do I need documents?</button>
+      <button class="chip" data-q="emergency">This is an emergency</button>
+    </div>
+
+    <div class="desk-input">
+      <label for="askInput" class="sr-only">Type your question</label>
+      <input id="askInput" type="text" placeholder="Type a question, e.g. 'where is the next camp?'">
+      <button id="askBtn" type="button">Ask</button>
+    </div>
+    <div class="desk-foot">Prototype note: replies are matched by keyword, not a live model. No data typed here is stored.</div>
+  </div>
+
+  <footer>
+    <span>Sahayata Health Desk — concept prototype</span>
+    <span>Built for the NGO tech internship assignment</span>
+  </footer>
+</div>
+
+<script>
+  // ---------- Role toggle ----------
+  const roleButtons = document.querySelectorAll('.who button');
+  const ageField = document.getElementById('ageField');
+  const reasonField = document.getElementById('reasonField');
+  const reasonLabel = reasonField.querySelector('label');
+  const reasonTextarea = document.getElementById('reason');
+  const skillField = document.getElementById('skillField');
+  let currentRole = 'patient';
+
+  roleButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      roleButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRole = btn.dataset.role;
+      if(currentRole === 'volunteer'){
+        ageField.style.display = 'none';
+        skillField.style.display = 'flex';
+        reasonLabel.textContent = 'Availability & why you want to help';
+        reasonTextarea.placeholder = "e.g. Weekends only, have a two-wheeler, worked with a clinic before...";
+      } else {
+        ageField.style.display = 'flex';
+        skillField.style.display = 'none';
+        reasonLabel.textContent = 'What do you need help with?';
+        reasonTextarea.placeholder = "Briefly describe the condition or the kind of support needed. Do not include sensitive medical history you're not comfortable sharing here — a coordinator will call to follow up.";
+      }
+    });
+  });
+
+  // ---------- Token generation (client-side demo only) ----------
+  function randToken(){
+    const n = Math.floor(1000 + Math.random()*8999);
+    return 'OPD-2026-' + n;
+  }
+  document.getElementById('serialPreview').textContent = 'NEXT TOKEN: ' + randToken();
+
+  const form = document.getElementById('regForm');
+  const tokenBox = document.getElementById('tokenBox');
+  const tokenNum = document.getElementById('tokenNum');
+  const tokenRole = document.getElementById('tokenRole');
+  const tokenMsg = document.getElementById('tokenMsg');
+
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const tok = randToken();
+    tokenNum.textContent = tok;
+    tokenRole.textContent = currentRole === 'volunteer' ? 'VOLUNTEER SIGN-UP' : 'PATIENT SUPPORT';
+    const urgency = form.querySelector('input[name="urgency"]:checked').value;
+    let msg = 'Entry logged. A coordinator will call the number provided.';
+    if(currentRole === 'volunteer'){
+      msg = 'Thank you for signing up — our roster lead will reach out within 3 working days with the next orientation slot.';
+    } else if(urgency === 'urgent'){
+      msg = 'Marked as urgent. If this is a medical emergency, please call your local emergency number directly — this form is not monitored in real time.';
+    }
+    tokenMsg.textContent = msg;
+    tokenBox.classList.add('show');
+    tokenBox.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+
+  // ---------- FAQ / help desk (rule-based prototype) ----------
+  const log = document.getElementById('log');
+  const askInput = document.getElementById('askInput');
+  const askBtn = document.getElementById('askBtn');
+
+  const FAQ = [
+    { keys:['timing','time','hour','open','close','when'], topic:'timings',
+      a:"Camps run 9:00 AM–7:00 PM, Monday to Saturday. Sunday is home-visit day for follow-ups only." },
+    { keys:['register','registration','sign up','signup','form','how does'], topic:'register',
+      a:"Fill the register above with your name, phone and area, describe what you need, and submit. You'll get a token number on screen — a coordinator calls within 24–48 hours to confirm a slot." },
+    { keys:['volunteer','join','help out','offer'], topic:'volunteer',
+      a:"Switch the register to 'Volunteer', tell us your skill and availability, and submit. The roster lead reaches out within 3 working days with an orientation slot — no experience required for general field support." },
+    { keys:['cost','free','fee','money','price','pay'], topic:'cost',
+      a:"All patient support and camp services are free. We never ask for payment or ID uploads through this form." },
+    { keys:['document','id','proof','aadhar','aadhaar'], topic:'documents',
+      a:"No documents are needed to register here. If you're prescribed a specific test or referral, the coordinator will tell you exactly what to carry at that point." },
+    { keys:['emergency', 'urgent', 'serious', 'dying', 'chest pain', 'accident'], topic:'emergency',
+      a:"This form isn't monitored in real time. For a medical emergency, please call your local emergency number or go to the nearest hospital right away — don't wait on a form submission." },
+    { keys:['location','where','address','camp near'], topic:'location',
+      a:"We rotate between three neighbourhoods this month. Once you submit the form with your area, we route you to the nearest active camp." },
+    { keys:['contact','phone','call','number'], topic:'contact',
+      a:"After you submit the register, a coordinator calls the number you provided. There's no separate helpline in this prototype." },
+  ];
+
+  function addMsg(text, who){
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = who === 'bot' ? 'DESK' : 'YOU';
+    div.appendChild(lbl);
+    div.appendChild(document.createTextNode(text));
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function answerFor(raw){
+    const q = raw.toLowerCase();
+    for(const item of FAQ){
+      if(item.keys.some(k=>q.includes(k))) return item.a;
+    }
+    return "I don't have a canned answer for that yet — in the full version this would hand off to an LLM (see README). For now, please submit the register above and a coordinator will follow up directly.";
+  }
+
+  function ask(text){
+    if(!text.trim()) return;
+    addMsg(text, 'user');
+    askInput.value = '';
+    setTimeout(()=>{ addMsg(answerFor(text), 'bot'); }, 260);
+  }
+
+  askBtn.addEventListener('click', ()=>ask(askInput.value));
+  askInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') ask(askInput.value); });
+
+  document.getElementById('chips').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.chip');
+    if(!btn) return;
+    const item = FAQ.find(f=>f.topic === btn.dataset.q);
+    ask(btn.textContent);
+  });
+</script>
+
+</body>
+</html>
